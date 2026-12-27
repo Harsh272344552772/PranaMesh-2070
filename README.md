@@ -136,3 +136,42 @@ pranamesh-2070/
 | **Data Science** | Rolling stats, z-score anomaly detection, Pearson correlations, carbon-avoided baseline model (`/api/analytics`) |
 | **Open Innovation** | ISO/IEC 21031 GSF SCI score, CC-BY-4.0 open-data CSV/JSON export (`/api/open-data/export`), extensible plugin registry (`/api/plugins`) |
 | **IoT** | **Intentionally excluded** — 100% pure-software, zero hardware or physical sensors required |
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+if the repository cant works i have uploaded zip file too named  as pranmesh 2070.zip  it contains all the software files so used above instruction to install it.
