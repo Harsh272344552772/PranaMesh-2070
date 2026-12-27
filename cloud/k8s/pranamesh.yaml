@@ -1,0 +1,105 @@
+# PranaMesh 2070 — Cloud-Native Kubernetes Manifests
+# Deploy: kubectl apply -f cloud/k8s/pranamesh.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pranamesh-2070
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pranamesh-config
+  namespace: pranamesh-2070
+data:
+  ORCHESTRATION_INTERVAL_SECONDS: "6.0"
+  EXTERNAL_POLL_INTERVAL_SECONDS: "30.0"
+  MAX_THERMAL_TEMP_C: "40.0"
+  MAX_COMPOSITE_RISK: "0.72"
+  WEB3_CHAIN_ID: "eip155:11155111"
+  WORKER_CHENNAI_URL: "http://worker-chennai:8100"
+  WORKER_NAMAKKAL_URL: "http://worker-namakkal:8100"
+  WORKER_LONDON_URL: "http://worker-london:8100"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pranamesh-backend
+  namespace: pranamesh-2070
+spec:
+  # Single replica prevents blockchain/FSM loop forks (PG advisory lock also protects DB writes)
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pranamesh-backend
+  template:
+    metadata:
+      labels:
+        app: pranamesh-backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/pranamesh/pranamesh-backend:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pranamesh-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pranamesh-secrets
+                  key: DATABASE_URL
+            - name: NVIDIA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pranamesh-secrets
+                  key: NVIDIA_API_KEY
+                  optional: true
+            - name: OPERATOR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pranamesh-secrets
+                  key: OPERATOR_API_KEY
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1536Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pranamesh-backend
+  namespace: pranamesh-2070
+spec:
+  selector:
+    app: pranamesh-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+# Note: HorizontalPodAutoscaler intentionally omitted on the stateful singleton
+# orchestrator Deployment to preserve single-leader FSM & Merkle ledger ordering.
+# Scale the stateless worker Deployments independently if additional compute is needed.

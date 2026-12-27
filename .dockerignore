@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/.env
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.venv
+**/*.log
+.devcontainer
+.firebridge
+README.md

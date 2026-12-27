@@ -1,0 +1,22 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Node / frontend builds
+node_modules/
+dist/
+.vite/
+
+# Local IDE / session artifacts
+.firebridge/
+*.log
+.DS_Store
+Thumbs.db
